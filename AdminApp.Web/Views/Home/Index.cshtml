@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="text-center">
+    <h1 class="display-5">AdminApp</h1>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="lead">Ви увійшли як <b>@User.Identity.Name</b>.</p>
+
+        @if (User.IsInRole(AppRoles.Administrator))
+        {
+            <p>Ваша роль: <b>Адміністратор</b>. Сторінку ролі відкриває пункт меню «Адміністрування».</p>
+            <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Перейти до адміністрування</a>
+        }
+        else
+        {
+            <p>Ваша роль: <b>Користувач</b>. Адмін-сторінка для вас недоступна.</p>
+        }
+    }
+    else
+    {
+        <p class="lead">Увійдіть, щоб продовжити.</p>
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Увійти</a>
+    }
+</div>

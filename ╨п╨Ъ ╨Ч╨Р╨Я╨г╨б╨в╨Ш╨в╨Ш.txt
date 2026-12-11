@@ -1,0 +1,14 @@
+AdminApp — роль Administrator (ASP.NET Core MVC, .NET 8)
+
+1. Розпакуйте архів (правою кнопкою -> Extract All / Видобути все).
+2. Двічі клацніть AdminApp.sln — відкриється Visual Studio 2022.
+3. У проєкті AdminApp.Web відкрийте appsettings.json і замість localhost
+   впишіть ім'я сервера з SSMS (кожен \ пишіть двічі, напр. .\\SQLEXPRESS).
+4. Build -> Rebuild Solution (пакети NuGet завантажаться самі, потрібен інтернет).
+5. Правою кнопкою по AdminApp.Web -> Set as Startup Project -> F5.
+6. Test -> Run All Tests — тести.
+
+Облікові записи:
+  Руслан Гідзяк (адміністратор): ruslan@admin.com / Admin123
+  Тарас (користувач):            taras@test.com   / User123
+  Олена (неактивна):             olena@test.com   / User123

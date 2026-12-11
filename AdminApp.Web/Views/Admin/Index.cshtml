@@ -1,0 +1,93 @@
+@model UserIndexViewModel
+@{
+    ViewData["Title"] = "Адміністрування";
+    var f = Model.Filter;
+
+    bool NextDescending(UserSortField field) => f.SortBy == field && !f.Descending;
+    string Arrow(UserSortField field) => f.SortBy != field ? "" : (f.Descending ? "▼" : "▲");
+
+    var statusItems = new SelectList(Html.GetEnumSelectList<UserStatusFilter>(), "Value", "Text", ((int)f.Status).ToString());
+}
+
+<h1>Користувачі</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label class="form-label" for="Search">Пошук (email або ПІБ)</label>
+        <input id="Search" name="Search" value="@f.Search" class="form-control" />
+        @Html.ValidationMessage("Search", null, new { @class = "text-danger" })
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="Status">Статус</label>
+        <select id="Status" name="Status" class="form-select" asp-items="statusItems"></select>
+    </div>
+    <input type="hidden" name="SortBy" value="@f.SortBy" />
+    <input type="hidden" name="Descending" value="@(f.Descending ? "true" : "false")" />
+    <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-search="@f.Search" asp-route-status="@f.Status"
+                   asp-route-sortBy="@UserSortField.Email" asp-route-descending="@NextDescending(UserSortField.Email)">Email</a>
+                <small>@Arrow(UserSortField.Email)</small>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-search="@f.Search" asp-route-status="@f.Status"
+                   asp-route-sortBy="@UserSortField.FullName" asp-route-descending="@NextDescending(UserSortField.FullName)">ПІБ</a>
+                <small>@Arrow(UserSortField.FullName)</small>
+            </th>
+            <th>Роль</th>
+            <th>
+                <a asp-action="Index" asp-route-search="@f.Search" asp-route-status="@f.Status"
+                   asp-route-sortBy="@UserSortField.RegisteredAt" asp-route-descending="@NextDescending(UserSortField.RegisteredAt)">Зареєстровано</a>
+                <small>@Arrow(UserSortField.RegisteredAt)</small>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-search="@f.Search" asp-route-status="@f.Status"
+                   asp-route-sortBy="@UserSortField.IsActive" asp-route-descending="@NextDescending(UserSortField.IsActive)">Статус</a>
+                <small>@Arrow(UserSortField.IsActive)</small>
+            </th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Users.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">Користувачів не знайдено.</td></tr>
+        }
+        @foreach (var u in Model.Users)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.FullName</td>
+                <td>@u.RoleName</td>
+                <td>@u.RegisteredAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td><span class="badge @(u.IsActive ? "bg-success" : "bg-danger")">@u.StatusName</span></td>
+                <td>
+                    @if (u.Id == Model.CurrentUserId)
+                    {
+                        <span class="text-muted">це ви</span>
+                    }
+                    else if (u.IsActive)
+                    {
+                        <form asp-action="Block" asp-route-id="@u.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Заблокувати</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Activate" asp-route-id="@u.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Активувати</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

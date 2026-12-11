@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Доступ заборонено";
+}
+
+<h1>Доступ заборонено</h1>
+
+<div class="alert alert-warning">
+    Ви увійшли як <b>@User.Identity?.Name</b>, але сторінка <code>@ViewData["ReturnUrl"]</code>
+    доступна лише адміністраторам. Спробу записано в журнал.
+</div>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">На головну</a>
